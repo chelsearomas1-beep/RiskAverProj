@@ -14,12 +14,17 @@ Final project for a personal finance course. Two parts:
 ## Project structure
 
 ```
-risk_aversion.py        # quiz logic and gamma estimation (pure functions, no I/O)
+risk_aversion.py        # CRRA utility, gamma solvers, quiz ladders (pure functions, no I/O)
+quiz_engine.py          # AdaptiveQuiz: binary-search quiz over the two ladders (no Streamlit)
+quiz_summary.py         # display helpers: question wording, labels, result classification
 insurance.py            # insurance calculator logic that takes gamma as input
-app.py                  # Streamlit UI only; imports from the modules above
+app.py                  # Streamlit UI only (welcome -> one question per screen -> results -> calculator)
 tests/
   test_risk_aversion.py
+  test_quiz_engine.py
+  test_quiz_summary.py
   test_insurance.py
+  test_app.py           # Streamlit AppTest
 requirements.txt        # streamlit, pytest
 ```
 
@@ -43,4 +48,4 @@ requirements.txt        # streamlit, pytest
 
 ## Status
 
-Scaffold only. No application code has been written yet.
+Quiz (adaptive, two sections), insurance calculator, sensitivity chart and comparison mode are built and tested.

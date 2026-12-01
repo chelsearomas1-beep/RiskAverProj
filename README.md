@@ -2,7 +2,7 @@
 
 A Streamlit app for a personal finance course project.
 
-1. **Quiz:** nine yes/no coin-flip questions estimate your coefficient of relative risk aversion (gamma) under CRRA utility, reported as a range.
+1. **Quiz:** an adaptive quiz (one question per screen, at most 4 per section) estimates your coefficient of relative risk aversion (gamma) under CRRA utility, reported as a range. Section 1 asks about coin flips with gains and losses; section 2 asks about guaranteed versus risky permanent income losses. If the two sections point in opposite directions (for example, always picking Option A), the app shows both estimates instead of one number and lets you retake the quiz, enter gamma manually, or choose a section estimate.
 2. **Insurance calculator:** uses gamma to recommend what fraction of a loss to insure.
 3. **Sensitivity chart and comparison mode:** coverage vs. markup, and a side-by-side view of a low-gamma and a high-gamma person.
 
@@ -37,7 +37,9 @@ The lecture-table test checks that each table gamma (1 to 8) lies within the int
 
 | File | Purpose |
 |---|---|
-| `risk_aversion.py` | CRRA utility, `gamma_from_gamble` (bisection), the quiz gambles, `estimate_gamma`, `interpret_gamma` |
+| `risk_aversion.py` | CRRA utility, `gamma_from_gamble` and `gamma_from_loss_choice` (bisection), the quiz ladders, `estimate_gamma`, `interpret_gamma` |
+| `quiz_engine.py` | `AdaptiveQuiz`: binary-search quiz over the two ladders, no Streamlit |
+| `quiz_summary.py` | Question wording with dollar amounts, gamma labels, result classification |
 | `insurance.py` | `optimal_coverage`, `coverage_curve`, `coverage_verdict`, default markups |
 | `app.py` | Streamlit UI only; no financial logic |
 | `tests/` | pytest tests for every function (app tested with Streamlit's `AppTest`) |
@@ -55,7 +57,8 @@ The lecture-table test checks that each table gamma (1 to 8) lies within the int
 ## Conventions and input rules
 
 - Percentages are stored as decimals (0.30, not 30). Only `app.py` converts to percent for display.
-- The modules raise `ValueError` for: non-positive gamma, loss or wealth; negative markup; markup above 10 (1000%, almost certainly a percent passed as a decimal); loss at or above total wealth; a gamble loss outside (-1, 0) or non-positive gain.
+- The modules raise `ValueError` for: non-positive loss or wealth; negative gamma; negative markup; markup above 10 (1000%, almost certainly a percent passed as a decimal); loss at or above total wealth; a gamble loss outside (-1, 0) or non-positive gain.
+- Gamma = 0 (risk-neutral) is allowed: with a markup it returns no coverage and a note that a risk-neutral person should not pay a markup.
 - The app shows an error instead of a result if the loss is not smaller than total wealth.
 
 ## Interpreting results

@@ -34,9 +34,9 @@ def test_optimal_coverage_clamped_to_one():
 
 
 def test_optimal_coverage_rejects_nonpositive_inputs():
-    """gamma, loss, and wealth must be positive."""
+    """Negative gamma and non-positive loss or wealth raise (gamma = 0 is allowed)."""
     with pytest.raises(ValueError):
-        optimal_coverage(0.30, 0, 1_000, 10_000)
+        optimal_coverage(0.30, -1, 1_000, 10_000)
     with pytest.raises(ValueError):
         optimal_coverage(0.30, 3, 0, 10_000)
     with pytest.raises(ValueError):
@@ -90,3 +90,28 @@ def test_optimal_coverage_rejects_loss_at_or_above_wealth():
         optimal_coverage(0.30, 3, 2_000, 1_000)
     with pytest.raises(ValueError):
         optimal_coverage(0.30, 3, 1_000, 1_000)
+
+
+def test_optimal_coverage_gamma_zero_positive_markup():
+    """Risk-neutral (gamma 0) with a markup: no coverage, raw None, explanatory note."""
+    r = optimal_coverage(markup=0.30, gamma=0, loss=1_200_000, wealth=2_000_000)
+    assert r["fraction_insured"] == 0
+    assert r["dollar_coverage"] == 0
+    assert r["raw_fraction"] is None
+    assert r["min_gamma_for_coverage"] == pytest.approx(0.5)
+    assert "risk-neutral" in r["note"] and "should not pay a markup" in r["note"]
+
+
+def test_optimal_coverage_gamma_zero_fair_premium():
+    """Gamma 0 at a fair premium returns the gamma -> 0 limit (full coverage) with a note."""
+    r = optimal_coverage(markup=0.0, gamma=0, loss=100, wealth=1_000)
+    assert r["fraction_insured"] == 1
+    assert r["dollar_coverage"] == pytest.approx(100)
+    assert r["raw_fraction"] is None
+    assert "indifferent" in r["note"]
+
+
+def test_optimal_coverage_positive_gamma_has_no_note_and_coverage_curve_gamma_zero():
+    """Positive gamma gives note None; the curve at gamma 0 is full at 0% markup, then 0."""
+    assert optimal_coverage(0.30, 3, 1_200_000, 2_000_000)["note"] is None
+    assert coverage_curve(0, 100, 1_000, [0.0, 0.1, 1.0]) == [1.0, 0.0, 0.0]
